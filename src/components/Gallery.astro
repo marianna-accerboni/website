@@ -1,0 +1,142 @@
+---
+/**
+ * Gallery strip of the classic layout: a row of small pictures with arrows,
+ * "GALLERY DELL'EVENTO (Clicca per ingrandire)". A click opens the full-screen viewer (Lightbox).
+ */
+import { href } from '../lib/url';
+
+interface Props {
+  items: { src: string; caption: string }[];
+  label?: string;
+}
+const { items, label = 'GALLERY DELL’EVENTO' } = Astro.props;
+---
+
+<section class="strip" aria-label="Galleria" style={`--arrow-l: url('${href('/theme/freccia_left.png')}'); --arrow-l-on: url('${href('/theme/freccia_left_on.png')}'); --arrow-r: url('${href('/theme/freccia_right.png')}'); --arrow-r-on: url('${href('/theme/freccia_right_on.png')}')`}>
+  <div class="strip__bar">
+    <button type="button" class="strip__arrow strip__arrow--left" data-strip-prev aria-label="Immagini precedenti"></button>
+    <p class="strip__title">{label} (Clicca per ingrandire)</p>
+    <button type="button" class="strip__arrow strip__arrow--right" data-strip-next aria-label="Immagini successive"></button>
+  </div>
+  <ul class="strip__row" data-strip>
+    {
+      items.map((g, i) => (
+        <li>
+          <button type="button" class="strip__item" data-lightbox={i} aria-label={g.caption ? `Apri: ${g.caption}` : `Apri immagine ${i + 1}`} title={g.caption || undefined}>
+            <img src={g.src} alt={g.caption} loading="lazy" decoding="async" />
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  <script type="application/json" data-lightbox-data set:html={JSON.stringify(items)} />
+</section>
+
+<style>
+  .strip {
+    margin-top: 20px;
+  }
+
+  .strip__bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .strip__title {
+    flex: 1;
+    margin: 0;
+    color: var(--plum);
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .strip__arrow {
+    flex: none;
+    width: 36px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    background: var(--arrow-l) no-repeat center top;
+    cursor: pointer;
+  }
+
+  .strip__arrow--left:hover {
+    background-image: var(--arrow-l-on);
+  }
+
+  .strip__arrow--right {
+    background-image: var(--arrow-r);
+  }
+
+  .strip__arrow--right:hover {
+    background-image: var(--arrow-r-on);
+  }
+
+  .strip__row {
+    display: flex;
+    margin: 10px 0 0;
+    padding: 10px 0 20px;
+    list-style: none;
+    border-top: 1px dotted var(--plum-dark);
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .strip__row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .strip__row li {
+    flex: none;
+    margin: 0 9px;
+    scroll-snap-align: start;
+  }
+
+  .strip__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    height: 75px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+    transition: background-color 0.5s;
+  }
+
+  .strip__item:hover {
+    background: var(--plum);
+  }
+
+  .strip__item img {
+    display: block;
+    max-width: 100px;
+    max-height: 75px;
+    width: auto;
+    height: auto;
+  }
+
+  @media (max-width: 760px) {
+    .strip__title {
+      font-size: 13px;
+    }
+
+    .strip__row li {
+      margin: 0 6px 0 0;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.strip').forEach((strip) => {
+    const row = strip.querySelector<HTMLElement>('[data-strip]');
+    if (!row) return;
+    const step = () => Math.max(118, row.clientWidth - 118);
+    strip.querySelector('[data-strip-prev]')?.addEventListener('click', () => row.scrollBy({ left: -step() }));
+    strip.querySelector('[data-strip-next]')?.addEventListener('click', () => row.scrollBy({ left: step() }));
+  });
+</script>

@@ -1,0 +1,130 @@
+---
+// Home, as on the original site: next events, the latest event, the latest article and the latest work.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Abstract from '../components/Abstract.astro';
+import { href } from '../lib/url';
+import { getEvents, sortDate, ddmmyyyy, excerpt, shortTitle } from '../lib/events';
+import { articoli, opere } from '../data/pagine';
+
+const events = await getEvents();
+const now = new Date();
+
+const row = (e: (typeof events)[number]['entry']) => ({
+  slug: e.data.slug,
+  url: href(`/events/${e.data.slug}/`),
+  title: shortTitle(e.data.title),
+  fullTitle: e.data.title,
+  date: ddmmyyyy(sortDate(e)),
+  sunto: excerpt(e.data.press?.pressRelease, 120),
+  createdISO: e.data.createdAt ? e.data.createdAt.toISOString() : ''
+});
+
+// "Prossimi eventi": events whose creation date is still ahead (at most three, soonest first)
+const rows = events.map(({ entry }) => row(entry));
+const coming = rows
+  .filter((r) => r.createdISO && new Date(r.createdISO) > now)
+  .sort((a, b) => a.createdISO.localeCompare(b.createdISO))
+  .slice(0, 3);
+const latest = rows.find((r) => !coming.some((c) => c.slug === r.slug));
+const articolo = [...articoli].sort((a, b) => b.date.localeCompare(a.date))[0];
+const opera = [...opere].sort((a, b) => b.date.localeCompare(a.date))[0];
+const dmy = (iso: string) => iso.split('-').reverse().join('/');
+---
+
+<BaseLayout title="Home" section="home">
+  <div class="panel-half home" style={`--viola: url('${href('/theme/box_viola.png')}')`}>
+    <h1 class="page-title"><img src={href('/theme/prossimo_evento.png')} alt="Prossimi eventi" width="142" height="48" /></h1>
+    {
+      coming.length > 0 && (
+        <div class="box-viola" data-coming>
+          {coming.map((c) => (
+            <div data-created={c.createdISO}>
+              <Abstract url={c.url} title={c.title} fullTitle={c.fullTitle} date={c.date} sunto={c.sunto} />
+            </div>
+          ))}
+        </div>
+      )
+    }
+
+    <h2 class="page-title spacer"><img src={href('/theme/eventi.png')} alt="Eventi" width="53" height="48" /></h2>
+    {
+      latest && (
+        <div class="box-viola">
+          <Abstract url={latest.url} title={latest.title} fullTitle={latest.fullTitle} date={latest.date} sunto={latest.sunto} />
+        </div>
+      )
+    }
+
+    <h2 class="page-title spacer"><img src={href('/theme/articoli.png')} alt="Articoli" width="64" height="49" /></h2>
+    <div class="box-viola">
+      <Abstract
+        url={href(`/articles/${articolo.slug}/`)}
+        title={shortTitle(articolo.title)}
+        fullTitle={articolo.title}
+        date={dmy(articolo.date)}
+        sunto={excerpt(articolo.body, 130)}
+      />
+    </div>
+
+    <h2 class="page-title spacer"><img src={href('/theme/opere.png')} alt="Opere" width="59" height="50" /></h2>
+    <div class="box-viola">
+      <Abstract url={href(`/operas/${opera.slug}/`)} title={opera.title} thumb={href(opera.image)} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .home {
+    margin-top: 40px;
+  }
+
+  .spacer {
+    margin-top: 30px;
+  }
+
+  /* the plum gradient behind each home box */
+  .box-viola {
+    width: 433px;
+    max-width: 100%;
+    padding-top: 1px;
+    background: var(--viola) no-repeat;
+    background-size: 433px auto;
+  }
+
+  .box-viola :global(.abstract) {
+    width: 420px;
+    max-width: 100%;
+    min-height: 60px;
+    margin: 10px 0 20px;
+  }
+
+  .box-viola :global(.abstract__title) {
+    width: 358px;
+    max-width: 100%;
+  }
+
+  .box-viola :global(.thumb + .abstract__details .abstract__title) {
+    margin-top: 26px;
+  }
+
+  @media (max-width: 760px) {
+    .home {
+      margin-top: 16px;
+    }
+
+    .box-viola {
+      width: auto;
+      background-size: 100% auto;
+      padding-inline: 4px;
+    }
+  }
+</style>
+
+<script>
+  // an event leaves "Prossimi eventi" once its date has passed on the visitor's clock
+  document.querySelectorAll<HTMLElement>('[data-created]').forEach((el) => {
+    if (new Date(el.dataset.created || '') <= new Date()) el.remove();
+  });
+  const box = document.querySelector('[data-coming]');
+  if (box && !box.querySelector('[data-created]')) box.remove();
+</script>

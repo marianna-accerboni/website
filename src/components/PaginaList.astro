@@ -1,0 +1,51 @@
+---
+/** List page of the static sections (Articoli, Opere), same look as the event list. */
+import Abstract from './Abstract.astro';
+import { href } from '../lib/url';
+import { excerpt, shortTitle } from '../lib/events';
+import type { PaginaEntry } from '../data/pagine';
+
+interface Props {
+  entries: PaginaEntry[];
+  base: string;
+  heading: { src: string; alt: string; width: number; height: number };
+}
+const { entries, base, heading } = Astro.props;
+const sorted = [...entries].sort((a, b) => b.date.localeCompare(a.date));
+const dmy = (iso: string) => iso.split('-').reverse().join('/');
+---
+
+<h1 class="page-title pagina-title"><img src={href(heading.src)} alt={heading.alt} width={heading.width} height={heading.height} /></h1>
+<div class="panel-dark">
+  <div class="pagina-list">
+    {
+      sorted.map((e) => (
+        <Abstract
+          url={href(`${base}${e.slug}/`)}
+          title={shortTitle(e.title)}
+          fullTitle={e.title}
+          date={dmy(e.date)}
+          sunto={excerpt(e.body, 130) || e.body}
+          thumb={href(e.image)}
+        />
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .pagina-title {
+    margin-top: 40px;
+  }
+
+  .pagina-list {
+    width: 501px;
+    max-width: 100%;
+  }
+
+  @media (max-width: 760px) {
+    .pagina-title {
+      margin-top: 16px;
+    }
+  }
+</style>

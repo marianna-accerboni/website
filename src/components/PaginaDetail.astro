@@ -1,0 +1,85 @@
+---
+/** Detail page of the static sections (an article or a work), same look as an event page. */
+import Lightbox from './Lightbox.astro';
+import { href } from '../lib/url';
+import { renderMarkdown } from '../lib/markdown';
+import type { PaginaEntry } from '../data/pagine';
+
+interface Props {
+  entry: PaginaEntry;
+  heading: { src: string; alt: string; width: number; height: number };
+}
+const { entry, heading } = Astro.props;
+const html = await renderMarkdown(entry.body);
+const dmy = entry.date.split('-').reverse().join('/');
+---
+
+<h1 class="page-title pagina-title"><img src={href(heading.src)} alt={heading.alt} width={heading.width} height={heading.height} /></h1>
+<article class="panel-dark pagina">
+  <header class="pagina__head">
+    <span class="thumb"><img src={href(entry.image)} alt={entry.title} data-zoomable decoding="async" /></span>
+    <div>
+      <h2 class="pagina__title">{entry.title}</h2>
+      <div class="abstract__date">{dmy}</div>
+    </div>
+  </header>
+  <div class="prose pagina__body" set:html={html} />
+</article>
+<Lightbox />
+
+<style>
+  .pagina-title {
+    margin-top: 40px;
+  }
+
+  .pagina__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .pagina__head .thumb img {
+    cursor: zoom-in;
+  }
+
+  .pagina__title {
+    margin: 0 0 9px;
+    color: var(--plum);
+    font-size: 16px;
+    font-weight: normal;
+    line-height: 20px;
+    text-transform: uppercase;
+  }
+
+  .pagina__body {
+    margin-top: 25px;
+  }
+
+  @media (max-width: 760px) {
+    .pagina-title {
+      margin-top: 16px;
+    }
+
+    .pagina__head {
+      flex-direction: column;
+    }
+
+    .pagina__head .thumb {
+      width: 100%;
+      height: auto;
+      max-height: 360px;
+      background: transparent;
+    }
+
+    .pagina__head .thumb img {
+      max-width: 100%;
+      max-height: 360px;
+    }
+
+    .pagina__title {
+      font-size: 17px;
+      line-height: 24px;
+      text-transform: none;
+    }
+  }
+</style>

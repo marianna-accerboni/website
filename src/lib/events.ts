@@ -163,3 +163,41 @@ export function newsDateLabel(title: string, fallbackYear?: number): string {
   const year = m[3] ?? (fallbackYear ? String(fallbackYear) : '');
   return `${m[1]} ${m[2].toLowerCase()}${year ? ` ${year}` : ''}`;
 }
+
+// ----- formats of the classic layout -----
+
+const WEEKDAY_NAMES = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+
+/** "21/02/2026" */
+export function ddmmyyyy(d?: Date | null): string {
+  if (!d) return '';
+  const p = parts(d);
+  return `${String(p.day).padStart(2, '0')}/${String(p.month + 1).padStart(2, '0')}/${p.year}`;
+}
+
+/** "Sabato 21 febbraio 2026 alle ore 18.30" */
+export function openingLong(d?: Date | null): string {
+  if (!d) return '';
+  const p = parts(d);
+  const wd = WEEKDAY_NAMES[d.getUTCDay()];
+  const time = p.hours === null ? '' : ` alle ore ${p.hours}.${String(p.minutes).padStart(2, '0')}`;
+  return `${wd[0].toUpperCase()}${wd.slice(1)} ${p.day} ${MONTHS[p.month]} ${p.year}${time}`;
+}
+
+/** "22 febbraio / 8 marzo 2026" */
+export function rangeSlash(start?: Date | null, end?: Date | null): string {
+  if (start && end) {
+    const a = parts(start);
+    const b = parts(end);
+    if (a.year === b.year) return `${a.day} ${MONTHS[a.month]} / ${b.day} ${MONTHS[b.month]} ${b.year}`;
+    return `${formatDate(start)} / ${formatDate(end)}`;
+  }
+  return formatDate(start || end);
+}
+
+/** Titles in the lists are cut at a word, as on the old site: "Sabato 21 febbraio alle 18.30 in ..." */
+export function shortTitle(title: string, max = 34): string {
+  if (title.length <= max) return title;
+  const cut = title.slice(0, max);
+  return `${cut.slice(0, cut.lastIndexOf(' ') > 10 ? cut.lastIndexOf(' ') : max).replace(/[,;:.\-–]$/, '')} ...`;
+}

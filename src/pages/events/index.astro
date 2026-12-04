@@ -1,0 +1,124 @@
+---
+// Event list, as on the original site: ten events per page with numbered pages.
+// Every event is in the page; the script shows one page at a time and filters with the search (?q=).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Abstract from '../../components/Abstract.astro';
+import { href } from '../../lib/url';
+import { getEvents, sortDate, ddmmyyyy, excerpt, shortTitle, searchable, yearOf } from '../../lib/events';
+
+const events = await getEvents();
+const PER_PAGE = 10;
+const rows = events.map(({ entry: e }) => ({
+  url: href(`/events/${e.data.slug}/`),
+  title: shortTitle(e.data.title),
+  fullTitle: e.data.title,
+  date: ddmmyyyy(sortDate(e)),
+  sunto: excerpt(e.data.press?.pressRelease, 120),
+  thumb: e.data.coverImage ? href(e.data.coverImage) : null,
+  search: searchable(e.data.title, e.data.info?.venue, e.data.info?.curator, String(yearOf(sortDate(e))), excerpt(e.data.press?.pressRelease, 600))
+}));
+---
+
+<BaseLayout title="Eventi" section="events">
+  <h1 class="page-title list-title"><img src={href('/theme/eventi.png')} alt="Eventi" width="53" height="48" /></h1>
+  <div class="panel-dark">
+    <p class="results" data-results hidden></p>
+    <div class="list" data-list data-per-page={PER_PAGE}>
+      {
+        rows.map((r, i) => (
+          <div class="list__item" data-search={r.search} hidden={i >= PER_PAGE}>
+            <Abstract url={r.url} title={r.title} fullTitle={r.fullTitle} date={r.date} sunto={r.sunto} thumb={r.thumb} />
+          </div>
+        ))
+      }
+    </div>
+    <nav class="pagination" data-pagination aria-label="Pagine"></nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .list-title {
+    margin-top: 40px;
+  }
+
+  .results {
+    margin: 0 0 20px;
+    color: var(--gold);
+  }
+
+  .list {
+    width: 501px;
+    max-width: 100%;
+  }
+
+  .pagination {
+    margin-top: 10px;
+    word-spacing: 2px;
+  }
+
+  .pagination :global(.is-current) {
+    color: #fff;
+  }
+
+  @media (max-width: 760px) {
+    .list-title {
+      margin-top: 16px;
+    }
+
+    .pagination {
+      font-size: 16px;
+      line-height: 32px;
+    }
+  }
+</style>
+
+<script>
+  const list = document.querySelector<HTMLElement>('[data-list]');
+  const pager = document.querySelector<HTMLElement>('[data-pagination]');
+  const results = document.querySelector<HTMLElement>('[data-results]');
+  if (list && pager && results) {
+    const PER_PAGE = Number(list.dataset.perPage) || 10;
+    const items = [...list.querySelectorAll<HTMLElement>('.list__item')];
+    const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    const params = new URLSearchParams(location.search);
+    const query = params.get('q') || '';
+    const words = fold(query).split(/\s+/).filter(Boolean);
+    const matches = words.length ? items.filter((el) => words.every((w) => (el.dataset.search || '').includes(w))) : items;
+    const pages = Math.max(1, Math.ceil(matches.length / PER_PAGE));
+
+    if (words.length) {
+      results.hidden = false;
+      results.textContent = matches.length
+        ? `Risultati per “${query}”: ${matches.length} ${matches.length === 1 ? 'evento' : 'eventi'}`
+        : `Nessun evento trovato per “${query}”.`;
+    }
+
+    const link = (p: number, label: string) => {
+      const u = new URLSearchParams(params);
+      if (p > 1) u.set('p', String(p));
+      else u.delete('p');
+      const qs = u.toString();
+      return `<a href="${location.pathname}${qs ? `?${qs}` : ''}" data-page="${p}">${label}</a>`;
+    };
+
+    const show = (page: number) => {
+      items.forEach((el) => (el.hidden = true));
+      matches.slice((page - 1) * PER_PAGE, page * PER_PAGE).forEach((el) => (el.hidden = false));
+      if (pages < 2) {
+        pager.innerHTML = '';
+        return;
+      }
+      // numbered pages in groups of ten, "prossimi" (newer) and "precedenti" (older), as on the old site
+      const first = Math.floor((page - 1) / 10) * 10 + 1;
+      const last = Math.min(pages, first + 9);
+      const out: string[] = [];
+      if (page > 1) out.push(link(page - 1, 'prossimi'));
+      for (let p = first; p <= last; p++) out.push(p === page ? `<span class="is-current">${p}</span>` : link(p, String(p)));
+      if (page < pages) out.push(link(page + 1, 'precedenti'));
+      pager.innerHTML = out.join(' | ');
+    };
+
+    const start = Math.min(pages, Math.max(1, Number(params.get('p')) || 1));
+    show(start);
+  }
+</script>

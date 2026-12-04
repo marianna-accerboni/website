@@ -1,0 +1,57 @@
+---
+// Biography, as on the original site, with the two CVs to download.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { href } from '../lib/url';
+import { renderMarkdown } from '../lib/markdown';
+import { bio } from '../data/pagine';
+
+const html = await renderMarkdown(bio.body);
+---
+
+<BaseLayout title="Marianna Accerboni" section="about">
+  <h1 class="page-title about-title">
+    <img src={href('/theme/marianna_accerboni.png')} alt="Marianna Accerboni" width="177" height="49" />
+  </h1>
+  <div class="panel-half about">
+    <div class="prose" set:html={html} />
+    <p class="downloads-label">Scarica i curriculum:</p>
+    <ul class="downloads">
+      {
+        bio.downloads.map((d) => (
+          <li>
+            <a href={href(d.file)} target="_blank" rel="noopener">{d.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .about-title {
+    margin-top: 40px;
+  }
+
+  .about .prose > :global(p) {
+    margin-bottom: 20px;
+  }
+
+  .downloads-label {
+    margin: 10px 0 0;
+  }
+
+  .downloads {
+    margin: 0;
+    padding: 0 0 20px 50px;
+  }
+
+  @media (max-width: 760px) {
+    .about-title {
+      margin-top: 16px;
+    }
+
+    .downloads {
+      padding-left: 24px;
+    }
+  }
+</style>

@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PaginaDetail from '../../components/PaginaDetail.astro';
+import { articoli, type PaginaEntry } from '../../data/pagine';
+import { excerpt } from '../../lib/events';
+
+export function getStaticPaths() {
+  return articoli.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
+}
+const { entry } = Astro.props as { entry: PaginaEntry };
+---
+
+<BaseLayout title={entry.title} description={excerpt(entry.body, 160)} image={entry.image} section="articles">
+  <PaginaDetail entry={entry} heading={{ src: '/theme/articoli.png', alt: 'Articoli', width: 64, height: 49 }} />
+</BaseLayout>

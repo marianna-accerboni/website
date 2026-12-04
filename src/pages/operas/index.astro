@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PaginaList from '../../components/PaginaList.astro';
+import { opere } from '../../data/pagine';
+---
+
+<BaseLayout title="Opere" section="operas">
+  <PaginaList entries={opere} base="/operas/" heading={{ src: '/theme/opere.png', alt: 'Opere', width: 59, height: 50 }} />
+</BaseLayout>

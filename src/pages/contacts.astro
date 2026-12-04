@@ -1,0 +1,191 @@
+---
+// Contacts, as on the original site. The form is sent by FormSubmit (formsubmit.co, free)
+// to contatti.formRecipient in src/data/pagine.ts.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { href } from '../lib/url';
+import { contatti } from '../data/pagine';
+
+const thanks = new URL(href('/contacts/?inviato=1'), Astro.site).toString();
+---
+
+<BaseLayout title="Contatti" section="contacts">
+  <h1 class="page-title contacts-title"><img src={href('/theme/contatti.png')} alt="Contatti" width="67" height="50" /></h1>
+  <div class="panel-half contacts">
+    <h2 class="contacts__name">Marianna Accerboni</h2>
+    <p class="contacts__lines">
+      Email. <a href={`mailto:${contatti.email}`}>{contatti.email}</a><br />
+      Skype. "{contatti.skype}"<br />
+      <a class="indent" href={`skype:${contatti.skype}?call`}>chiamami da skype</a><br />
+      <a class="indent" href={`skype:${contatti.skype}?add`}>aggiungimi alla rubrica skype</a>
+    </p>
+    <p class="contacts__lines">
+      Cell. <a href={`tel:${contatti.cell.replace(/\s/g, '')}`}>{contatti.cell}</a><br />
+      Tel <a href={`tel:${contatti.tel.replace(/\s/g, '')}`}>{contatti.tel}</a><br />
+      Fax. {contatti.fax}
+    </p>
+
+    <h2 class="contacts__name contacts__form-title">Lascia un messaggio</h2>
+    <p class="sent" data-sent hidden>Grazie, il messaggio è stato inviato.</p>
+    <form class="message" action={`https://formsubmit.co/${contatti.formRecipient}`} method="post">
+      <input type="hidden" name="_subject" value="Messaggio dal sito mariannaaccerboni.com" />
+      <input type="hidden" name="_next" value={thanks} />
+      <input type="hidden" name="_template" value="table" />
+      <!-- the public page address, so FormSubmit knows the form even when the browser hides it (or from localhost) -->
+      <input type="hidden" name="_url" value={new URL(href('/contacts/'), Astro.site).toString()} />
+      <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <div class="message__row">
+        <label for="nome">Nome</label>
+        <input id="nome" name="Nome" type="text" required autocomplete="given-name" />
+      </div>
+      <div class="message__row">
+        <label for="cognome">Cognome</label>
+        <input id="cognome" name="Cognome" type="text" autocomplete="family-name" />
+      </div>
+      <div class="message__row">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email" />
+      </div>
+      <div class="message__row">
+        <label for="messaggio">Messaggio</label>
+        <textarea id="messaggio" name="Messaggio" rows="5" required></textarea>
+      </div>
+      <div class="message__row message__row--submit">
+        <button type="submit">Invia</button>
+      </div>
+    </form>
+  </div>
+</BaseLayout>
+
+<style>
+  .contacts-title {
+    margin-top: 40px;
+  }
+
+  .contacts {
+    padding-bottom: 20px;
+  }
+
+  .contacts__name {
+    margin: 0 0 20px;
+    color: var(--plum);
+    font-size: 16px;
+    font-weight: normal;
+  }
+
+  .contacts__lines {
+    margin: 0 0 20px;
+    text-align: left;
+  }
+
+  .indent {
+    margin-left: 15px;
+  }
+
+  .contacts__form-title {
+    margin-top: 50px;
+  }
+
+  .sent {
+    color: var(--gold);
+  }
+
+  .message {
+    width: 400px;
+    max-width: 100%;
+    margin-top: 10px;
+  }
+
+  .message__row {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .message__row label {
+    flex: none;
+    width: 100px;
+  }
+
+  .message__row input,
+  .message__row textarea {
+    flex: 1;
+    min-width: 0;
+    height: 18px;
+    padding: 0 4px;
+    border: 0;
+    background: var(--plum);
+    color: #fff;
+    font-size: 12px;
+  }
+
+  .message__row textarea {
+    height: 80px;
+    resize: vertical;
+  }
+
+  .message__row--submit {
+    justify-content: flex-end;
+  }
+
+  .message button {
+    width: 50px;
+    padding: 0;
+    border: 0;
+    background: var(--plum);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .message button:hover {
+    background: var(--plum-hover);
+  }
+
+  .honey {
+    position: absolute;
+    left: -9999px;
+  }
+
+  @media (max-width: 760px) {
+    .contacts-title {
+      margin-top: 16px;
+    }
+
+    .message {
+      width: auto;
+    }
+
+    .message__row {
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .message__row label {
+      width: auto;
+    }
+
+    .message__row input,
+    .message__row textarea {
+      width: 100%;
+      height: 36px;
+      padding: 6px 8px;
+      font-size: 16px;
+    }
+
+    .message__row textarea {
+      height: 140px;
+    }
+
+    .message button {
+      width: 100%;
+      height: 40px;
+      font-size: 16px;
+    }
+  }
+</style>
+
+<script>
+  if (new URLSearchParams(location.search).get('inviato')) {
+    const msg = document.querySelector<HTMLElement>('[data-sent]');
+    if (msg) msg.hidden = false;
+  }
+</script>

@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PaginaDetail from '../../components/PaginaDetail.astro';
+import { opere, type PaginaEntry } from '../../data/pagine';
+
+export function getStaticPaths() {
+  return opere.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
+}
+const { entry } = Astro.props as { entry: PaginaEntry };
+---
+
+<BaseLayout title={entry.title} description={entry.body} image={entry.image} section="operas">
+  <PaginaDetail entry={entry} heading={{ src: '/theme/opere.png', alt: 'Opere', width: 59, height: 50 }} />
+</BaseLayout>

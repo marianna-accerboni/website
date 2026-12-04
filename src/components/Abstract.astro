@@ -1,0 +1,28 @@
+---
+/** One row of the classic lists: thumbnail, title in capitals, date, two lines of text. */
+interface Props {
+  url: string;
+  title: string;
+  date?: string;
+  sunto?: string;
+  thumb?: string | null;
+  /** full title for the tooltip when the visible one is shortened */
+  fullTitle?: string;
+}
+const { url, title, date, sunto, thumb, fullTitle } = Astro.props;
+---
+
+<article class="abstract">
+  {
+    thumb && (
+      <a class="thumb" href={url} tabindex="-1" aria-hidden="true">
+        <img src={thumb} alt="" loading="lazy" decoding="async" />
+      </a>
+    )
+  }
+  <div class="abstract__details">
+    <h2 class="abstract__title"><a href={url} title={fullTitle}>{title}</a></h2>
+    {date && <div class="abstract__date">{date}</div>}
+    {sunto && <p class="abstract__sunto">{sunto}</p>}
+  </div>
+</article>
