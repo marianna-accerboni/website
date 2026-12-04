@@ -4,7 +4,8 @@ import { defineConfig } from 'astro/config';
 import rehypeRaw from 'rehype-raw';
 import { visit } from 'unist-util-visit';
 
-const base = '/website/';
+// The site is served at the root of its own domain (GitHub Pages custom domain).
+const base = '/';
 
 /** Prefix root-relative src/href in raw HTML nodes with the Astro base URL. */
 function rehypeBaseUrls() {
@@ -22,7 +23,7 @@ function rehypeBaseUrls() {
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://marianna-accerboni.github.io',
+  site: 'https://www.mariannaaccerboni.com',
   base,
   markdown: {
     // rehype-raw lets raw HTML in Markdown (e.g. CMS-inserted images) render,

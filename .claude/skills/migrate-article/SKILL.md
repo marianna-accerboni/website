@@ -97,7 +97,7 @@ Special cases:
 2. Decide title, slug, info values, sub-event titles and slugs.
 3. Write a config like `scripts/example_import_page8.py` (uses `importer.do2`, which downloads media, converts HTML to Markdown, writes event, sub-events and new venues).
 4. Run `python3 scripts/dedupe2.py --all` from the repo root and check nothing new is reported.
-5. `npx astro build` (Node 22: `nvm use 22`), check every `/media/...` reference exists, open the pages in the dev server (`http://localhost:4321/website/events/<slug>/`), check images load, videos and PDFs work, no stray `*` or `_`.
+5. `npx astro build` (Node 22: `nvm use 22`), check every `/media/...` reference exists, open the pages in the dev server (`http://localhost:4321/events/<slug>/`), check images load, videos and PDFs work, no stray `*` or `_`.
 6. Commit to `main` (do not push without being asked).
 7. Tell the owner what was decided on their behalf (titles written for sub-events, merged venues, typos fixed, anything dubious on the old page).
 

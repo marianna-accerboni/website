@@ -1,11 +1,13 @@
 # Marianna Accerboni
 
-Sito di Marianna Accerboni, critica e curatrice d'arte: un archivio di eventi (mostre, inaugurazioni, presentazioni) con comunicato stampa, notizie collegate, scheda informativa e galleria. Tutto in italiano, con tema scuro e chiaro.
+Sito di Marianna Accerboni, critica e curatrice d'arte: un archivio di eventi (mostre, inaugurazioni, presentazioni) con comunicato stampa, notizie collegate, scheda informativa e galleria. Tutto in italiano, con la grafica del sito originale (fondo nero, voci color prugna).
 
 È un sito statico (Astro, una pagina HTML per evento), senza database e senza server. I contenuti sono file Markdown in questo repository e si modificano da un pannello di amministrazione.
 
-- Sito: https://marianna-accerboni.github.io/website/
-- Amministrazione: https://marianna-accerboni.github.io/website/admin/
+- Sito: https://www.mariannaaccerboni.com/
+- Amministrazione: https://www.mariannaaccerboni.com/admin/
+
+La grafica moderna (galleria, linea del tempo, griglia/elenco, tema scuro e chiaro) è conservata nel ramo `new-design`. Per riprenderla si copiano su `main` solo i file della parte pubblica (layout, stili, componenti, pagine): gli eventi restano quelli di `main`.
 
 ## Tecnologie
 
@@ -24,12 +26,12 @@ Serve Node.js 22.12 o successivo.
 
 ```sh
 npm install        # installa le dipendenze
-npm run dev        # sito locale su http://localhost:4321/website/
+npm run dev        # sito locale su http://localhost:4321/
 npm run build      # build di produzione in ./dist/
 npm run preview    # anteprima della build
 ```
 
-Il server locale ascolta solo su IPv6: per l'amministrazione in locale aprire `http://[::1]:4321/website/admin/index.html`.
+Il server locale ascolta solo su IPv6: per l'amministrazione in locale aprire `http://[::1]:4321/admin/index.html`.
 
 ## Contenuti
 
@@ -51,7 +53,11 @@ Le date sono scritte come ora locale e mostrate identiche su qualsiasi computer 
 
 ### Notizie collegate — `src/content/sub-events/*.md`
 
-Aggiornamenti legati a un evento (proroghe, visite guidate, finissage). Si collegano all'evento con `parent` (lo slug dell'evento) e compaiono nella scheda "Notizie" dell'evento come linea del tempo. Campi: titolo, immagine, testo e, facoltativamente, una data (con ora) mostrata sopra il titolo; senza data si usa quella eventualmente scritta all'inizio del titolo. Le immagini di una notizia vanno nella galleria dell'evento principale.
+Aggiornamenti legati a un evento (proroghe, visite guidate, finissage). Si collegano all'evento con `parent` (lo slug dell'evento) e compaiono nella pagina dell'evento, prima del comunicato stampa, separate da una linea. Campi: titolo, immagine, testo e, facoltativamente, una data (con ora) mostrata sopra il titolo; senza data si usa quella eventualmente scritta all'inizio del titolo. Le immagini di una notizia vanno nella galleria dell'evento principale.
+
+### Pagine fisse — `src/data/pagine.ts`
+
+Biografia (con i curriculum in PDF), Articoli, Opere e dati dei contatti non passano dall'amministrazione: sono scritti in questo file, con le immagini in `public/media/pagine/`. Il modulo "Lascia un messaggio" dei contatti è inviato da FormSubmit (formsubmit.co) all'indirizzo `formRecipient`; un indirizzo nuovo va attivato una volta con il link che FormSubmit invia alla prima richiesta.
 
 ### Sedi — `src/data/venues/*.md`
 
@@ -76,20 +82,22 @@ Altre convenzioni: un'immagine isolata in un paragrafo diventa una figura (la di
 ```
 src/
   content/        eventi e notizie collegate
-  data/venues/    sedi per il menu dell'amministrazione
-  layouts/        BaseLayout (testata, ricerca, tema, piè di pagina)
+  components/     galleria, visore delle immagini, elenchi
+  data/           pagine fisse (pagine.ts) e sedi per il menu dell'amministrazione
+  layouts/        BaseLayout (testata, menu, ricerca, piè di pagina)
   lib/            date, ordinamento, estratti e conversione del Markdown
-  pages/          home (index.astro) e pagina evento (events/[slug].astro)
-  styles/         variabili dei temi e stili dei testi
+  pages/          intro (index), home, about, events, articles, operas, contacts
+  styles/         colori e stili dei testi
 public/
   admin/          Sveltia CMS (index.html, config.yml, custom.js, custom.css)
   media/          immagini e PDF
+  theme/          immagini della grafica (testata, sfondi, titoli)
 oauth-worker/     servizio di accesso per il CMS
 .claude/skills/   strumento per importare articoli dal vecchio sito
 ```
 
 ## Pubblicazione e accesso al CMS
 
-Ogni push su `main` avvia `npm ci` e `npm run build` e pubblica la cartella `dist/` su GitHub Pages (Settings → Pages → Source: GitHub Actions).
+Ogni push su `main` avvia `npm ci` e `npm run build` e pubblica la cartella `dist/` su GitHub Pages (Settings → Pages → Source: GitHub Actions). Il dominio www.mariannaaccerboni.com è impostato in Settings → Pages → Custom domain; i DNS sono su GoDaddy (record A di `@` verso GitHub Pages e CNAME di `www` verso `marianna-accerboni.github.io`). I record della posta (Microsoft 365: MX, TXT, autodiscover) non vanno toccati.
 
 Il CMS usa il backend GitHub e quindi ha bisogno di un endpoint OAuth: è il Worker in `oauth-worker/`, il cui indirizzo è indicato in `public/admin/config.yml` (`base_url`). Le credenziali dell'app OAuth di GitHub sono segreti del Worker e non stanno nel repository.
